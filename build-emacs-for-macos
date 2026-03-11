@@ -700,6 +700,7 @@ class Build
       configure_flags << native_comp_configure_flag if options[:native_comp]
       configure_flags << '--without-rsvg' if options[:rsvg] == false
       configure_flags << '--without-dbus' if options[:dbus] == false
+      configure_flags << '--with-mps' if options[:igc]
 
       run_cmd(
         './configure', *configure_flags.compact,
@@ -2231,6 +2232,7 @@ class CLIOptions
       use_nix: !ENV.fetch('IN_NIX_SHELL', '').empty?,
       xwidgets: true,
       tree_sitter: true,
+      igc: false,
       fd_setsize: 10_000,
       github_src_repo: nil,
       github_auth: true,
@@ -2298,6 +2300,12 @@ class CLIOptions
         'Enable/disable native-comp ' \
         '(default: enabled if supported)'
       ) { |v| options[:native_comp] = v }
+
+      opts.on(
+        '--[no-]igc',
+        'Enable/disable IGC (Incremental Garbage Collector) ' \
+        '(default: disabled)'
+      ) { |v| options[:igc] = v }
 
       opts.on(
         '--optimize',
