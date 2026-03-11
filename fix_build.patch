@@ -1,0 +1,23 @@
+--- a/src/callproc.c
++++ b/src/callproc.c
+@@ -1368,9 +1368,15 @@
+ 
+   /* Haiku appears to have linkable posix_spawn_file_actions_chdir,
+      but it always fails.  So use the _np function instead.  */
+-#if defined HAVE_POSIX_SPAWN_FILE_ACTIONS_ADDCHDIR && !defined HAIKU
+-  error = posix_spawn_file_actions_addchdir (actions, cwd);
+-#else
+-  error = posix_spawn_file_actions_addchdir_np (actions, cwd);
+-#endif
++#if defined HAVE_POSIX_SPAWN_FILE_ACTIONS_ADDCHDIR && !defined HAIKU && defined(__APPLE__)
++  if (__builtin_available(macOS 26.0, *))
++    error = posix_spawn_file_actions_addchdir (actions, cwd);
++  else
++    error = posix_spawn_file_actions_addchdir_np (actions, cwd);
++#elif defined HAVE_POSIX_SPAWN_FILE_ACTIONS_ADDCHDIR && !defined HAIKU
++  error = posix_spawn_file_actions_addchdir (actions, cwd);
++#else
++  error = posix_spawn_file_actions_addchdir_np (actions, cwd);
++#endif
+   if (error != 0)
+     goto out;
